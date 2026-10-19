@@ -12,7 +12,7 @@ An intelligent, full-stack career platform that leverages Google's Gemini AI to 
 
 ---
 
-## Table of Content
+## Table of Contents
 
 - [Overview](#overview)
 - [System Architecture](#system-architecture)
