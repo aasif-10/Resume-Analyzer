@@ -274,8 +274,8 @@ Create or review environment files inside the `Frontend/` directory:
 
 #### 1. Clone the Repository
 ```bash
-git clone https://github.com/aasif-10/Resume-Project.git
-cd "Resume-Project"
+git clone https://github.com/aasif-10/Resume-Analyzer.git
+cd "Resume-Analyzer"
 ```
 
 #### 2. Configure and Run Backend
@@ -356,6 +356,6 @@ docker run -p 3000:3000 \
 
 ## Contributing & License
 
-Contributions, bug reports, and feature requests are welcome! Feel free to check the [issues page](https://github.com/aasif-10/Resume-Project/issues).
+Contributions, bug reports, and feature requests are welcome! Feel free to check the [issues page](https://github.com/aasif-10/Resume-Analyzer/issues).
 
 Distributed under the **ISC License**. See [LICENSE](LICENSE) for more information.
