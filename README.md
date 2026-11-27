@@ -8,7 +8,7 @@
 [![Puppeteer](https://img.shields.io/badge/Puppeteer-v25-40B5A4?logo=puppeteer&logoColor=white)](https://pptr.dev/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
 
-An intelligent, full-stack career platform that leverages Google's Gemini AI to parse and evaluate resumes against target job descriptions, identify critical qualification gaps, and synthesize tailored, single-page, ATS-compliant PDF resumes on demand.
+A full-stack application that analyzes PDF resumes against job descriptions with Google Gemini and can generate a tailored PDF resume.
 
 ---
 
@@ -33,17 +33,15 @@ An intelligent, full-stack career platform that leverages Google's Gemini AI to 
 
 ## Overview
 
-In today's recruitment landscape, Applicant Tracking Systems (ATS) automatically screen candidates based on keyword relevance, parseable formatting, and qualification alignment. Job seekers often struggle to identify why their resumes are rejected or how to tailor their experience for specific roles.
-
-**AI Resume Analyzer & ATS Optimizer** solves this challenge through an automated two-stage pipeline:
-1. **Comprehensive Diagnostic Analysis**: Evaluates resume text and candidate notes against target job requirements, generating structured scores, skill gap analyses, and actionable improvement recommendations.
-2. **Deterministic ATS-Optimized Regeneration**: Transforms analysis feedback into a strict single-page, ATS-friendly HTML layout and rasterizes it into a print-ready A4 PDF via headless Chromium.
+The application has two steps:
+1. **Resume analysis**: Compares extracted resume text and optional candidate notes with a job description. It returns a match score, skill gaps, and suggestions.
+2. **Resume generation**: Uses the analysis to create an ATS-oriented HTML resume and renders it as an A4 PDF with headless Chromium.
 
 ---
 
 ## System Architecture
 
-The following diagram illustrates the high-level system architecture and data flows across the presentation, application, AI inference, and database layers:
+The diagram shows the main application components and data flow:
 
 ```mermaid
 flowchart TB
@@ -95,7 +93,7 @@ flowchart TB
 
 ## Detailed Workflow
 
-The platform separates deep analytical parsing from heavy document rendering to ensure low latency and high availability:
+Analysis and PDF generation are separate requests:
 
 ```mermaid
 sequenceDiagram
@@ -136,12 +134,12 @@ sequenceDiagram
 ## Key Features
 
 - **In-Memory Resume Parsing**: Extracts structured text directly from uploaded PDFs without persisting temporary files to disk.
-- **AI Match Scoring (0–100)**: Quantitative compatibility rating derived by analyzing overlap between candidate background and job requirements.
-- **Skill Gap & Qualification Breakdown**: Itemizes matched skills, missing essential technologies, and missing credentials/certifications.
-- **Project Recommendations**: Suggests domain-specific projects candidate can build or highlight to close competency gaps.
-- **Strict 1-Page ATS PDF Generation**: Produces clean, machine-parseable single-page resumes formatted for ATS scanners using headless Chromium.
-- **Stateless Authentication with Revocation**: Secure JWT-based sessions backed by MongoDB TTL token blacklisting for safe logout.
-- **Client Disconnect Awareness**: Listens to socket cancellation events (`req.on('close')`) to prevent wasted AI compute and Puppeteer execution when users navigate away.
+- **Match score**: Returns a score from 0 to 100 based on the resume and job requirements.
+- **Skill gap report**: Lists matched skills, missing skills, and missing credentials or certifications.
+- **Project suggestions**: Suggests projects related to identified skill gaps.
+- **PDF generation**: Generates a single-page A4 resume using headless Chromium.
+- **JWT authentication with revocation**: Stores logged-out tokens in a MongoDB TTL blacklist.
+- **Disconnect handling**: Checks for request disconnects during analysis and PDF generation.
 
 ---
 
@@ -150,17 +148,17 @@ sequenceDiagram
 | Category | Technology | Version | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Frontend Framework** | [React](https://react.dev/) | `^19.2.0` | Component-based reactive UI rendering |
-| **Frontend Tooling** | [Vite](https://vite.dev/) | `^7.3.1` | Instant local server HMR and production bundling |
-| **Client Routing** | [React Router DOM](https://reactrouter.com/) | `^7.13.1` | Declarative client-side routing & route guarding |
+| **Frontend Tooling** | [Vite](https://vite.dev/) | `^7.3.1` | Development server and production bundling |
+| **Client Routing** | [React Router DOM](https://reactrouter.com/) | `^7.13.1` | Client-side routing and route guarding |
 | **Client Styling** | [Sass (SCSS)](https://sass-lang.com/) | `^1.97.3` | Modular SCSS design system and responsive components |
 | **HTTP Client** | [Axios](https://axios-http.com/) | `^1.14.0` | Promise-based API requests with credentials support |
-| **Backend Runtime** | [Node.js](https://nodejs.org/) | `>=20.x` | Event-driven JavaScript server environment |
+| **Backend Runtime** | [Node.js](https://nodejs.org/) | `>=20.x` | JavaScript runtime |
 | **Web Framework** | [Express](https://expressjs.com/) | `^5.2.1` | REST API routing, middleware, and request dispatching |
 | **Database** | [MongoDB](https://www.mongodb.com/) / [Mongoose](https://mongoosejs.com/) | `^9.2.3` | Document-oriented persistence with schema validation |
 | **AI SDK** | [@google/genai](https://www.npmjs.com/package/@google/genai) | `^1.44.0` | Official Google GenAI SDK for Gemini 3.1 Flash Lite |
 | **PDF Extraction** | [pdf-parse](https://www.npmjs.com/package/pdf-parse) | `^2.4.5` | In-memory text extraction from raw PDF buffers |
 | **File Upload Handling**| [Multer](https://www.npmjs.com/package/multer) | `^2.1.1` | Multipart/form-data handler with 3MB memory limits |
-| **PDF Generation** | [Puppeteer](https://pptr.dev/) | `^25.1.0` | Headless Chromium rendering engine for pixel-perfect A4 PDFs |
+| **PDF Generation** | [Puppeteer](https://pptr.dev/) | `^25.1.0` | Headless Chromium rendering for A4 PDFs |
 | **Authentication** | [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) & [bcrypt](https://github.com/kelektiv/node.bcrypt.js) | `^9.0.3` / `^6.0.0` | Salted password hashing and signed JWT authentication |
 | **Containerization** | [Docker](https://www.docker.com/) | `20-slim` | Portable, containerized runtime including system Chromium |
 
@@ -168,20 +166,20 @@ sequenceDiagram
 
 ## Key Design Decisions
 
-### 1. Enforced JSON Schemas with Gemini 3.1 Flash Lite
-Instead of relying on free-form prompts and fragile regex parsers, the application uses `@google/genai` with strict `responseSchema` definitions. The model (`gemini-3.1-flash-lite`) is constrained to output exact JSON objects matching the schema. This guarantees zero JSON parsing failures, deterministic field structures, and direct compatibility with Mongoose models.
+### 1. Structured responses from Gemini
+The application uses `@google/genai` response schemas to request structured analysis data from `gemini-3.1-flash-lite`, rather than parsing a free-form response with regular expressions.
 
-### 2. Headless Chromium (Puppeteer) vs Client-Side PDF Generators
-Traditional client-side libraries (such as `jsPDF` or `html2pdf.js`) struggle with complex CSS layouts, font rendering differences across operating systems, and page breaks. By rendering the resume on a server-side headless Chromium instance with `@media print` rules and strict A4 dimensions (`margin: 20px`), we guarantee 100% consistent typography, selectable text for ATS bots, and exact 1-page constraints.
+### 2. Server-side PDF rendering
+Puppeteer renders the generated HTML in headless Chromium using print styles and A4 dimensions. This keeps PDF generation on the server and uses Chromium's HTML and CSS rendering.
 
 ### 3. In-Memory Buffer Processing vs Disk Storage
-Uploaded files are stored purely in memory using `multer.memoryStorage()` with a 3 MB limit, fed directly into `pdf-parse`, and immediately garbage collected. This eliminates disk I/O bottlenecks, avoids filesystem permissions complications across container deployments, and prevents sensitive user resumes from lingering on server storage.
+Uploaded files are held in memory using `multer.memoryStorage()` with a 3 MB limit and passed to `pdf-parse`. The application does not write the uploaded PDF to disk during parsing.
 
 ### 4. Socket Disconnection Awareness (`req.on('close')`)
-Both AI analysis and PDF rasterization require computational resources and API credits. If a user closes the browser tab or cancels the request, the Express request socket fires `close`. Handlers set an `isCancelled` flag and exit early, preventing unnecessary LLM tokens and Puppeteer execution.
+Analysis and PDF generation check for request disconnections and can stop work when the client has disconnected.
 
 ### 5. Stateless JWT with Database-Backed Revocation via MongoDB TTL
-Pure stateless JWTs cannot be revoked prior to expiration without database checks, while purely stateful sessions introduce database overhead on every single static request. This architecture balances both: JWTs are validated cryptographically, and upon logout, the token is recorded in a lightweight `tokenBlacklist` collection. A MongoDB TTL (Time-To-Live) index automatically cleans up blacklist entries after 3 days (`expireAfterSeconds: 259200`), keeping the collection small and index scans virtually instantaneous.
+JWTs are validated cryptographically. On logout, the token is added to the `tokenBlacklist` collection, where a MongoDB TTL index removes it after 3 days (`expireAfterSeconds: 259200`).
 
 ### 6. Decoupled Analysis and PDF Generation
 Analyzing a resume and synthesizing a modified resume are maintained as separate endpoints (`POST /upload` and `GET /modified/:id`). This allows users to inspect their scores and gaps immediately, without waiting for the secondary HTML-to-PDF compilation step until they explicitly request an optimized export.
@@ -356,6 +354,6 @@ docker run -p 3000:3000 \
 
 ## Contributing & License
 
-Contributions, bug reports, and feature requests are welcome! Feel free to check the [issues page](https://github.com/aasif-10/Resume-Analyzer/issues).
+For bug reports or feature requests, open an issue on the [issues page](https://github.com/aasif-10/Resume-Analyzer/issues).
 
 Distributed under the **ISC License**. See [LICENSE](LICENSE) for more information.
