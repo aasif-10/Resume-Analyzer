@@ -3,7 +3,6 @@
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-v20-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.2-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.1%20Flash%20Lite-8E75B2?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Puppeteer](https://img.shields.io/badge/Puppeteer-v25-40B5A4?logo=puppeteer&logoColor=white)](https://pptr.dev/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
@@ -34,6 +33,7 @@ A full-stack application that analyzes PDF resumes against job descriptions with
 ## Overview
 
 The application has two steps:
+
 1. **Resume analysis**: Compares extracted resume text and optional candidate notes with a job description. It returns a match score, skill gaps, and suggestions.
 2. **Resume generation**: Uses the analysis to create an ATS-oriented HTML resume and renders it as an A4 PDF with headless Chromium.
 
@@ -145,43 +145,49 @@ sequenceDiagram
 
 ## Technology Stack
 
-| Category | Technology | Version | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Frontend Framework** | [React](https://react.dev/) | `^19.2.0` | Component-based reactive UI rendering |
-| **Frontend Tooling** | [Vite](https://vite.dev/) | `^7.3.1` | Development server and production bundling |
-| **Client Routing** | [React Router DOM](https://reactrouter.com/) | `^7.13.1` | Client-side routing and route guarding |
-| **Client Styling** | [Sass (SCSS)](https://sass-lang.com/) | `^1.97.3` | Modular SCSS design system and responsive components |
-| **HTTP Client** | [Axios](https://axios-http.com/) | `^1.14.0` | Promise-based API requests with credentials support |
-| **Backend Runtime** | [Node.js](https://nodejs.org/) | `>=20.x` | JavaScript runtime |
-| **Web Framework** | [Express](https://expressjs.com/) | `^5.2.1` | REST API routing, middleware, and request dispatching |
-| **Database** | [MongoDB](https://www.mongodb.com/) / [Mongoose](https://mongoosejs.com/) | `^9.2.3` | Document-oriented persistence with schema validation |
-| **AI SDK** | [@google/genai](https://www.npmjs.com/package/@google/genai) | `^1.44.0` | Official Google GenAI SDK for Gemini 3.1 Flash Lite |
-| **PDF Extraction** | [pdf-parse](https://www.npmjs.com/package/pdf-parse) | `^2.4.5` | In-memory text extraction from raw PDF buffers |
-| **File Upload Handling**| [Multer](https://www.npmjs.com/package/multer) | `^2.1.1` | Multipart/form-data handler with 3MB memory limits |
-| **PDF Generation** | [Puppeteer](https://pptr.dev/) | `^25.1.0` | Headless Chromium rendering for A4 PDFs |
-| **Authentication** | [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) & [bcrypt](https://github.com/kelektiv/node.bcrypt.js) | `^9.0.3` / `^6.0.0` | Salted password hashing and signed JWT authentication |
-| **Containerization** | [Docker](https://www.docker.com/) | `20-slim` | Portable, containerized runtime including system Chromium |
+| Category                 | Technology                                                                                                        | Version             | Purpose                                                   |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------- | :------------------ | :-------------------------------------------------------- |
+| **Frontend Framework**   | [React](https://react.dev/)                                                                                       | `^19.2.0`           | Component-based reactive UI rendering                     |
+| **Frontend Tooling**     | [Vite](https://vite.dev/)                                                                                         | `^7.3.1`            | Development server and production bundling                |
+| **Client Routing**       | [React Router DOM](https://reactrouter.com/)                                                                      | `^7.13.1`           | Client-side routing and route guarding                    |
+| **Client Styling**       | [Sass (SCSS)](https://sass-lang.com/)                                                                             | `^1.97.3`           | Modular SCSS design system and responsive components      |
+| **HTTP Client**          | [Axios](https://axios-http.com/)                                                                                  | `^1.14.0`           | Promise-based API requests with credentials support       |
+| **Backend Runtime**      | [Node.js](https://nodejs.org/)                                                                                    | `>=20.x`            | JavaScript runtime                                        |
+| **Web Framework**        | [Express](https://expressjs.com/)                                                                                 | `^5.2.1`            | REST API routing, middleware, and request dispatching     |
+| **Database**             | [MongoDB](https://www.mongodb.com/) / [Mongoose](https://mongoosejs.com/)                                         | `^9.2.3`            | Document-oriented persistence with schema validation      |
+| **AI SDK**               | [@google/genai](https://www.npmjs.com/package/@google/genai)                                                      | `^1.44.0`           | Official Google GenAI SDK for Gemini 3.1 Flash Lite       |
+| **PDF Extraction**       | [pdf-parse](https://www.npmjs.com/package/pdf-parse)                                                              | `^2.4.5`            | In-memory text extraction from raw PDF buffers            |
+| **File Upload Handling** | [Multer](https://www.npmjs.com/package/multer)                                                                    | `^2.1.1`            | Multipart/form-data handler with 3MB memory limits        |
+| **PDF Generation**       | [Puppeteer](https://pptr.dev/)                                                                                    | `^25.1.0`           | Headless Chromium rendering for A4 PDFs                   |
+| **Authentication**       | [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) & [bcrypt](https://github.com/kelektiv/node.bcrypt.js) | `^9.0.3` / `^6.0.0` | Salted password hashing and signed JWT authentication     |
+| **Containerization**     | [Docker](https://www.docker.com/)                                                                                 | `20-slim`           | Portable, containerized runtime including system Chromium |
 
 ---
 
 ## Key Design Decisions
 
 ### 1. Structured responses from Gemini
+
 The application uses `@google/genai` response schemas to request structured analysis data from `gemini-3.1-flash-lite`, rather than parsing a free-form response with regular expressions.
 
 ### 2. Server-side PDF rendering
+
 Puppeteer renders the generated HTML in headless Chromium using print styles and A4 dimensions. This keeps PDF generation on the server and uses Chromium's HTML and CSS rendering.
 
 ### 3. In-Memory Buffer Processing vs Disk Storage
+
 Uploaded files are held in memory using `multer.memoryStorage()` with a 3 MB limit and passed to `pdf-parse`. The application does not write the uploaded PDF to disk during parsing.
 
 ### 4. Socket Disconnection Awareness (`req.on('close')`)
+
 Analysis and PDF generation check for request disconnections and can stop work when the client has disconnected.
 
 ### 5. Stateless JWT with Database-Backed Revocation via MongoDB TTL
+
 JWTs are validated cryptographically. On logout, the token is added to the `tokenBlacklist` collection, where a MongoDB TTL index removes it after 3 days (`expireAfterSeconds: 259200`).
 
 ### 6. Decoupled Analysis and PDF Generation
+
 Analyzing a resume and synthesizing a modified resume are maintained as separate endpoints (`POST /upload` and `GET /modified/:id`). This allows users to inspect their scores and gaps immediately, without waiting for the secondary HTML-to-PDF compilation step until they explicitly request an optimized export.
 
 ---
@@ -239,6 +245,7 @@ Resume Analyzer/
 ### Prerequisites
 
 Ensure you have the following installed on your machine:
+
 - **Node.js**: `v20.x` or higher recommended (minimum `v18.x`)
 - **npm**: `v9.x` or higher
 - **MongoDB**: A running MongoDB instance (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
@@ -249,34 +256,38 @@ Ensure you have the following installed on your machine:
 ### Environment Variables
 
 #### Backend (`Backend/.env`)
+
 Create a `.env` file inside the `Backend/` directory:
 
-| Variable | Description | Example / Default |
-| :--- | :--- | :--- |
-| `PORT` | Port number the Express API server listens on | `3000` or `5000` |
-| `MONGODB_URI` | MongoDB connection string URI | `mongodb://localhost:27017/resume-analyzer` |
-| `GEMINI_API_KEY` | Google Gemini API Key | `AIzaSy...` |
-| `JWT_SECRET` | Secret key used for signing and verifying JSON Web Tokens | `your_secure_jwt_secret_key` |
+| Variable         | Description                                               | Example / Default                           |
+| :--------------- | :-------------------------------------------------------- | :------------------------------------------ |
+| `PORT`           | Port number the Express API server listens on             | `3000` or `5000`                            |
+| `MONGODB_URI`    | MongoDB connection string URI                             | `mongodb://localhost:27017/resume-analyzer` |
+| `GEMINI_API_KEY` | Google Gemini API Key                                     | `AIzaSy...`                                 |
+| `JWT_SECRET`     | Secret key used for signing and verifying JSON Web Tokens | `your_secure_jwt_secret_key`                |
 
 #### Frontend (`Frontend/.env.development` & `Frontend/.env.production`)
+
 Create or review environment files inside the `Frontend/` directory:
 
-| File | Variable | Value |
-| :--- | :--- | :--- |
-| `.env.development` | `VITE_API_URL` | `http://localhost:3000/api` |
-| `.env.production` | `VITE_API_URL` | `https://your-production-backend.com/api` |
+| File               | Variable       | Value                                     |
+| :----------------- | :------------- | :---------------------------------------- |
+| `.env.development` | `VITE_API_URL` | `http://localhost:3000/api`               |
+| `.env.production`  | `VITE_API_URL` | `https://your-production-backend.com/api` |
 
 ---
 
 ### Local Development Setup
 
 #### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/aasif-10/Resume-Analyzer.git
 cd "Resume-Analyzer"
 ```
 
 #### 2. Configure and Run Backend
+
 ```bash
 cd Backend
 
@@ -292,10 +303,13 @@ npm run dev
 # Or start in standard production mode:
 # npm start
 ```
-*The backend API will be available at `http://localhost:3000`.*
+
+_The backend API will be available at `http://localhost:3000`._
 
 #### 3. Configure and Run Frontend
+
 In a separate terminal:
+
 ```bash
 cd Frontend
 
@@ -305,7 +319,8 @@ npm install
 # Start Vite development server
 npm run dev
 ```
-*The frontend application will be available at `http://localhost:5173`.*
+
+_The frontend application will be available at `http://localhost:5173`._
 
 ---
 
@@ -334,21 +349,21 @@ docker run -p 3000:3000 \
 
 ### Authentication Endpoints (`/api/auth`)
 
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Public | Register a new user (`email`, `password`, `name`) |
-| `POST` | `/api/auth/login` | Public | Authenticate user credentials and return HTTP-only JWT cookie |
-| `GET` | `/api/auth/logout` | Public | Invalidate current JWT and add token to blacklist collection |
-| `GET` | `/api/auth/get-me` | Private | Retrieve profile information for the authenticated user |
+| Method | Endpoint             | Access  | Description                                                   |
+| :----- | :------------------- | :------ | :------------------------------------------------------------ |
+| `POST` | `/api/auth/register` | Public  | Register a new user (`email`, `password`, `name`)             |
+| `POST` | `/api/auth/login`    | Public  | Authenticate user credentials and return HTTP-only JWT cookie |
+| `GET`  | `/api/auth/logout`   | Public  | Invalidate current JWT and add token to blacklist collection  |
+| `GET`  | `/api/auth/get-me`   | Private | Retrieve profile information for the authenticated user       |
 
 ### Resume Operations Endpoints (`/api/resume`)
 
-| Method | Endpoint | Access | Content-Type | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/resume/upload` | Private | `multipart/form-data` | Upload PDF resume, job description, and optional self-description to generate analysis report |
-| `GET` | `/api/resume/all` | Private | `application/json` | Fetch all historical resume analysis reports for the authenticated user |
-| `GET` | `/api/resume/:id` | Private | `application/json` | Fetch a single detailed resume report by its MongoDB ID |
-| `GET` | `/api/resume/modified/:id` | Private | `application/pdf` | Generate and download an ATS-optimized, 1-page PDF resume |
+| Method | Endpoint                   | Access  | Content-Type          | Description                                                                                   |
+| :----- | :------------------------- | :------ | :-------------------- | :-------------------------------------------------------------------------------------------- |
+| `POST` | `/api/resume/upload`       | Private | `multipart/form-data` | Upload PDF resume, job description, and optional self-description to generate analysis report |
+| `GET`  | `/api/resume/all`          | Private | `application/json`    | Fetch all historical resume analysis reports for the authenticated user                       |
+| `GET`  | `/api/resume/:id`          | Private | `application/json`    | Fetch a single detailed resume report by its MongoDB ID                                       |
+| `GET`  | `/api/resume/modified/:id` | Private | `application/pdf`     | Generate and download an ATS-optimized, 1-page PDF resume                                     |
 
 ---
 
