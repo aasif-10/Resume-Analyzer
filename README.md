@@ -3,7 +3,6 @@
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-v20-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.2-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.1%20Flash%20Lite-8E75B2?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Puppeteer](https://img.shields.io/badge/Puppeteer-v25-40B5A4?logo=puppeteer&logoColor=white)](https://pptr.dev/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
